@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8b1e2d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="बिवाह">
+<title>बिवाह व्यवस्थापन</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#3a1a1f;font-size:16px;padding-bottom:84px;
+  background:#fff8f0 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='%23c9a14a' fill-opacity='0.12'><circle cx='20' cy='20' r='4'/><circle cx='80' cy='70' r='4'/><path d='M60 10 l6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2z' transform='translate(0,0) scale(0.35)'/></g></svg>")}
+header{background:linear-gradient(135deg,#8b1e2d,#c9a14a);color:#fff;padding:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header h1{margin:0;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+header .sub{font-size:13px;opacity:.95;margin-top:3px}
+main{padding:12px;max-width:760px;margin:auto}
+.page{display:none}.page.active{display:block}
+.card{background:rgba(255,255,255,.96);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(139,30,45,.12);border:1px solid #efd9b0}
+.card h2{margin:0 0 10px;font-size:18px;color:#8b1e2d}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:linear-gradient(135deg,#fdf1dc,#f6dfa6);border-radius:14px;padding:12px}
+.kpi small{color:#7a4a00;font-weight:700}
+.kpi b{display:block;font-size:18px;margin-top:4px}
+input,select,textarea{width:100%;padding:13px;font-size:17px;border:2px solid #e3c27a;border-radius:12px;background:#fff;margin:4px 0 10px;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#8b1e2d}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+label{font-weight:700;color:#7a4a00;font-size:14px}
+.btn{display:block;width:100%;padding:15px;font-size:17px;font-weight:700;border:0;border-radius:14px;background:linear-gradient(135deg,#8b1e2d,#b5452f);color:#fff;box-shadow:0 3px 8px rgba(139,30,45,.35);margin:6px 0;font-family:inherit}
+.btn.light{background:#fff;color:#8b1e2d;border:2px solid #e3c27a;box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#c62828,#e53935);box-shadow:none}
+.btn.small{display:inline-block;width:auto;padding:8px 12px;font-size:14px;margin:4px 4px 4px 0;border-radius:10px}
+.hidden{display:none!important}
+.row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #efd9b0;border-radius:14px;padding:10px;margin-bottom:8px}
+.row .info{flex:1;min-width:0}
+.row .name{font-weight:700;font-size:17px}
+.muted{color:#7a5a4a;font-size:14px;margin-top:3px}
+.amt{font-weight:700;color:#8b1e2d;white-space:nowrap}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700}
+.cash{background:#e3f7e8;color:#1e7b3a}.kind{background:#fdf1dc;color:#7a4a00}
+.note{font-size:13px;color:#7a5a4a;margin-top:6px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-top:2px solid #e3c27a;z-index:30;box-shadow:0 -3px 10px rgba(0,0,0,.08)}
+nav.bottom button{flex:1;border:0;background:none;padding:6px 2px;font-size:12px;color:#7a5a4a;font-family:inherit;border-radius:12px}
+nav.bottom button .ic{display:block;font-size:22px;line-height:1.2}
+nav.bottom button.on{color:#8b1e2d;font-weight:700;background:#fdf1dc}
+.status{font-size:14px;font-weight:700;color:#7a4a00;margin-top:6px}
+#zoomBox{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:200;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>💍 बिवाह व्यवस्थापन</h1>
+  <div class="sub" id="evLine">विवाहको विवरण सेभ गर्नुहोस्</div>
+</header>
+
+<main>
+  <!-- सारांश -->
+  <section id="p-home" class="page active">
+    <div class="card">
+      <h2>💒 विवाहको विवरण</h2>
+      <label>दुलहा (वर)</label><input id="eGroom" placeholder="दुलहाको पूरा नाम">
+      <label>दुलही (वधू)</label><input id="eBride" placeholder="दुलहीको पूरा नाम">
+      <label>विवाहको नेपाली मिति</label><input id="eDate" placeholder="जस्तै: २०८३-०९-२०">
+      <label>स्थान</label><input id="ePlace" placeholder="जस्तै: काठमाडौं, गोदावरी">
+      <label>विस्तृत विवरण (स्मरणको लागि)</label><textarea id="eDesc" rows="6" placeholder="विवाहका बारेमा विस्तृत विवरण, परिवार, समारोह, र अन्य कुरा..."></textarea>
+      <button class="btn" onclick="saveEvent()">💾 विवरण सेभ गर्नुहोस्</button>
+      <div class="note" id="evSaved"></div>
+    </div>
+    <div class="card">
+      <h2>💰 हिसाब</h2>
+      <div class="kpis">
+        <div class="kpi"><small>सहयोगकर्ता</small><b id="kHelp">0</b></div>
+        <div class="kpi"><small>नगद सहयोग</small><b id="kCash">रु. 0</b></div>
+        <div class="kpi"><small>जिन्सी (अनुमानित मूल्य)</small><b id="kKind">रु. 0</b></div>
+        <div class="kpi"><small>कुल खर्च</small><b id="kSpent">रु. 0</b></div>
+      </div>
+      <div class="kpis" style="margin-top:10px">
+        <div class="kpi" style="grid-column:span 2"><small>कुल सहयोग (खर्चले घटाइएको होइन)</small><b id="kBal">रु. 0</b></div>
+      </div>
+      <button class="btn" onclick="printReport()">🖨️ प्रिन्ट / प्रिभ्यू</button>
+    </div>
+  </section>
+
+  <!-- सहयोगकर्ता -->
+  <section id="p-help" class="page">
+    <div class="card">
+      <h2 id="hFormTitle">🎁 नयाँ सहयोगकर्ता</h2>
+      <label>सहयोग गर्नुहुने महानुभावको नाम <span style="color:#c62828">*</span></label><input id="hName" placeholder="पूरा नाम">
+      <label>ठेगाना</label><input id="hAddr" placeholder="जस्तै: बजार, वडा नं. ७">
+      <label>सम्पर्क नम्बर</label><input id="hPhone" inputmode="tel">
+      <label>सहयोगको प्रकार</label>
+      <select id="hType" onchange="toggleType()">
+        <option value="cash">💵 नगद सहयोग</option>
+        <option value="kind">🎁 जिन्सी सहयोग</option>
+      </select>
+      <div id="cashBox">
+        <label>नगद रकम (रु.) <span style="color:#c62828">*</span></label><input id="hAmt" type="number" inputmode="decimal">
+        <label>रसिद नं. (वैकल्पिक)</label><input id="hRcpt">
+      </div>
+      <div id="kindBox" class="hidden">
+        <label>जिन्सीको विवरण <span style="color:#c62828">*</span></label><input id="hGoods" placeholder="जस्तै: चामल, कपडा, बर्तन">
+        <label>परिमाण</label><input id="hQty" type="number" inputmode="decimal">
+        <label>परिमाणको एकाइ</label><input id="hUnit" placeholder="जस्तै: केजी, थान, जोडी">
+        <label>अनुमानित मूल्य (रु.)</label><input id="hValue" type="number" inputmode="decimal">
+      </div>
+      <button class="btn" id="hBtn" onclick="saveHelper()">💾 सहयोगकर्ता सेभ गर्नुहोस्</button>
+      <button class="btn light hidden" id="hCancel" onclick="cancelHelper()">रद्द गर्नुहोस्</button>
+    </div>
+    <div class="card">
+      <h2>📋 सहयोगकर्ता सूची</h2>
+      <input id="hSearch" placeholder="🔍 नाम, ठेगाना वा सम्पर्क खोज्नुहोस्" oninput="renderHelpers()">
+      <div class="note" id="hSum"></div>
+      <div id="hList"></div>
+    </div>
+  </section>
+
+  <!-- खर्च -->
+  <section id="p-spend" class="page">
+    <div class="card">
+      <h2 id="iFormTitle">🛒 खर्चको विवरण</h2>
+      <label>खर्चको शीर्षक / सामान <span style="color:#c62828">*</span></label><input id="iName" placeholder="जस्तै: टेन्ट, भोजन, फूल">
+      <label>परिमाण</label><input id="iQty" type="number" inputmode="decimal">
+      <label>परिमाणको एकाइ</label><input id="iUnit" placeholder="जस्तै: केजी, थान, जना">
+      <label>दर (रु.)</label><input id="iRate" type="number" inputmode="decimal">
+      <label>जम्मा रकम (रु.) — परिमाण × दर स्वतः हुन्छ</label><input id="iAmt" type="number" inputmode="decimal">
+      <label>विवरण / कैफियत</label><input id="iNote" placeholder="जस्तै: बजार, पसलको नाम, बिल नं.">
+      <button class="btn" id="iBtn" onclick="addItem()">💾 खर्च थप्नुहोस्</button>
+      <button class="btn light hidden" id="iCancel" onclick="cancelItemEdit()">रद्द गर्नुहोस्</button>
+    </div>
+    <div class="card">
+      <h2>🧾 खर्च सूची</h2>
+      <div class="note" id="iSum"></div>
+      <div id="iList"></div>
+    </div>
+  </section>
+
+  <!-- सेटिङ -->
+  <section id="p-set" class="page">
+    <div class="card">
+      <h2>☁️ Cloud Sync</h2>
+      <div class="note" id="cloudNow"></div>
+      <button class="btn light" id="cloudOpen" onclick="openCloudEdit()">✏️ URL / Key सम्पादन (PIN चाहिन्छ)</button>
+      <div id="cloudEdit" class="hidden">
+        <label>Web App URL</label><input id="cUrl" placeholder="https://script.google.com/.../exec">
+        <label>Sync Key</label><input id="cKey" placeholder="गोप्य शब्द">
+        <button class="btn" onclick="saveCloud()">💾 सेभ र Sync</button>
+        <button class="btn light" onclick="closeCloudEdit()">बन्द गर्नुहोस्</button>
+      </div>
+      <button class="btn light" onclick="cloudSync(false)">🔄 अहिले Sync गर्नुहोस्</button>
+      <button class="btn light" onclick="forcePush()">⬆️ यो उपकरणलाई सही मान्नुहोस्</button>
+      <div class="status" id="syncStatus"></div>
+      <div class="note">फोटो/भिडियो Sync मा जाँदैनन्। सहयोगकर्ता, खर्च, र विवरण Sync मा जान्छन्।</div>
+    </div>
+    <div class="card">
+      <h2>💾 Backup</h2>
+      <button class="btn light" onclick="backupJSON()">💾 Backup डाउनलोड (JSON)</button>
+      <label class="btn light" style="text-align:center;cursor:pointer">📂 Restore<input type="file" accept=".json,application/json" onchange="restoreJSON(this)" style="display:none"></label>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="on" data-p="home" onclick="show('home')"><span class="ic">🏠</span>सारांश</button>
+  <button data-p="help" onclick="show('help')"><span class="ic">🎁</span>सहयोग</button>
+  <button data-p="spend" onclick="show('spend')"><span class="ic">🛒</span>खर्च</button>
+  <button data-p="set" onclick="show('set')"><span class="ic">⚙️</span>सेटिङ</button>
+</nav>
+
+<div id="zoomBox" onclick="this.style.display='none'"></div>
+
+<script>
+/* ================= नम्बर बक्समा माउस स्क्रोलले मान नबदलियोस् ================= */
+document.addEventListener("wheel", function(e){
+  if (e.target && e.target.tagName === "INPUT" && e.target.type === "number") e.target.blur();
+}, { passive: true });
+/* ================= मूल डेटा ================= */
+const KEY = "BIBAHA_V1";
+let db = { event: { groom: "", bride: "", date: "", place: "", desc: "", ts: 0 }, helpers: [], items: [], tomb: {} };
+let editHelperId = null, editItemId = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+const num = v => Number(String(v == null ? "" : v).replace(/,/g, "")) || 0;
+const fmt = n => "रु. " + Number(n || 0).toLocaleString("en-IN");
+const nowTs = () => Date.now();
+function load(){
+  try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e) {}
+  db.event = db.event || { groom: "", bride: "", date: "", place: "", desc: "", ts: 0 };
+  db.helpers = Array.isArray(db.helpers) ? db.helpers : [];
+  db.items = Array.isArray(db.items) ? db.items : [];
+  db.tomb = db.tomb || {};
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) { alert("डेटा सेभ हुन सकेन: " + e); } scheduleSync(); }
+
+/* ================= पेज ================= */
+function show(p){
+  ["home","help","spend","set"].forEach(id => $("p-" + id).classList.toggle("active", id === p));
+  document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  window.scrollTo(0, 0);
+  renderAll();
+}
+function renderAll(){ renderHome(); renderHelpers(); renderItems(); renderCloudNow(); }
+function totals(){
+  const cash = db.helpers.filter(h => h.type !== "kind").reduce((a, h) => a + num(h.amount), 0);
+  const kind = db.helpers.filter(h => h.type === "kind").reduce((a, h) => a + num(h.value), 0);
+  const spent = db.items.reduce((a, i) => a + num(i.amount), 0);
+  return { cash, kind, spent, bal: cash + kind };
+}
+function renderHome(){
+  const t = totals(), e = db.event;
+  $("kHelp").textContent = db.helpers.length;
+  $("kCash").textContent = fmt(t.cash);
+  $("kKind").textContent = fmt(t.kind);
+  $("kSpent").textContent = fmt(t.spent);
+  $("kBal").textContent = fmt(t.bal);
+  $("evLine").textContent = [e.groom && e.bride ? e.groom + " ♥ " + e.bride : (e.groom || e.bride), e.date, e.place].filter(Boolean).join(" · ") || "विवाहको विवरण सेभ गर्नुहोस्";
+  if (!$("eGroom").value && (e.groom || e.bride)) {
+    $("eGroom").value = e.groom; $("eBride").value = e.bride; $("eDate").value = e.date; $("ePlace").value = e.place; $("eDesc").value = e.desc;
+    $("evSaved").textContent = e.ts ? "✅ अन्तिम सेभ: " + new Date(e.ts).toLocaleString("ne-NP") : "";
+  }
+}
+function saveEvent(){
+  db.event = { groom: $("eGroom").value.trim(), bride: $("eBride").value.trim(), date: $("eDate").value.trim(), place: $("ePlace").value.trim(), desc: $("eDesc").value.trim(), ts: nowTs() };
+  save(); renderHome(); $("evSaved").textContent = "✅ अन्तिम सेभ: " + new Date(db.event.ts).toLocaleString("ne-NP");
+}
+
+/* ================= सहयोगकर्ता ================= */
+function toggleType(){
+  const kind = $("hType").value === "kind";
+  $("cashBox").classList.toggle("hidden", kind);
+  $("kindBox").classList.toggle("hidden", !kind);
+}
+function clearHelperForm(){
+  editHelperId = null;
+  ["hName","hAddr","hPhone","hAmt","hRcpt","hGoods","hQty","hUnit","hValue"].forEach(x => $(x).value = "");
+  $("hType").value = "cash"; toggleType();
+  $("hFormTitle").textContent = "🎁 नयाँ सहयोगकर्ता";
+  $("hBtn").textContent = "💾 सहयोगकर्ता सेभ गर्नुहोस्";
+  $("hCancel").classList.add("hidden");
+}
+function cancelHelper(){ clearHelperForm(); }
+function saveHelper(){
+  const name = $("hName").value.trim(), kind = $("hType").value === "kind";
+  if (!name) return alert("सहयोगकर्ताको नाम लेख्नुहोस्।");
+  let data;
+  if (kind) {
+    const goods = $("hGoods").value.trim(), value = num($("hValue").value);
+    if (!goods) return alert("जिन्सीको विवरण लेख्नुहोस्।");
+    data = { name, address: $("hAddr").value.trim(), phone: $("hPhone").value.trim(), type: "kind", goods, qty: num($("hQty").value), unit: $("hUnit").value.trim(), value, amount: 0, ts: nowTs() };
+  } else {
+    const amount = num($("hAmt").value);
+    if (amount <= 0) return alert("नगद रकम लेख्नुहोस्।");
+    data = { name, address: $("hAddr").value.trim(), phone: $("hPhone").value.trim(), type: "cash", amount, rcpt: $("hRcpt").value.trim(), goods: "", qty: 0, unit: "", value: 0, ts: nowTs() };
+  }
+  if (editHelperId) {
+    const h = db.helpers.find(x => x.id === editHelperId);
+    if (h) Object.assign(h, data);
+  } else {
+    db.helpers.push(Object.assign({ id: "h" + Date.now() + Math.random().toString(36).slice(2, 6) }, data));
+  }
+  clearHelperForm(); save(); renderAll();
+}
+function editHelper(id){
+  const h = db.helpers.find(x => x.id === id); if (!h) return;
+  editHelperId = id;
+  $("hName").value = h.name; $("hAddr").value = h.address || ""; $("hPhone").value = h.phone || "";
+  $("hType").value = h.type === "kind" ? "kind" : "cash"; toggleType();
+  $("hAmt").value = h.amount || ""; $("hRcpt").value = h.rcpt || "";
+  $("hGoods").value = h.goods || ""; $("hQty").value = h.qty || ""; $("hUnit").value = h.unit || ""; $("hValue").value = h.value || "";
+  $("hFormTitle").textContent = "✏️ सहयोगकर्ता सच्याउनुहोस्";
+  $("hBtn").textContent = "✅ परिवर्तन सेभ गर्नुहोस्";
+  $("hCancel").classList.remove("hidden");
+  $("hName").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function delHelper(id){
+  if (!confirm("यो सहयोगकर्ता मेटाउने हो?")) return;
+  db.tomb["h:" + id] = nowTs();
+  db.helpers = db.helpers.filter(x => x.id !== id);
+  save(); renderAll();
+}
+function helperText(h){
+  return h.type === "kind" ? `🎁 जिन्सी: ${esc(h.goods)}${h.qty ? " · " + esc(h.qty) + (h.unit ? " " + esc(h.unit) : "") : ""} · मूल्य ${fmt(h.value)}`
+                           : `💵 नगद ${fmt(h.amount)}${h.rcpt ? " · रसिद " + esc(h.rcpt) : ""}`;
+}
+function renderHelpers(){
+  const q = ($("hSearch") ? $("hSearch").value : "").trim().toLowerCase();
+  const list = db.helpers.filter(h => !q || [h.name, h.address, h.phone].join(" ").toLowerCase().includes(q));
+  const t = totals();
+  $("hSum").textContent = `जम्मा ${db.helpers.length} जना · नगद: ${fmt(t.cash)} · जिन्सी मूल्य: ${fmt(t.kind)}`;
+  $("hList").innerHTML = list.map(h => `<div class="row">
+      <div class="info"><div class="name">${esc(h.name)} <span class="badge ${h.type === "kind" ? "kind" : "cash"}">${h.type === "kind" ? "जिन्सी" : "नगद"}</span></div>
+        <div class="muted">📍 ${esc(h.address || "—")} · 📞 ${esc(h.phone || "—")}</div>
+        <div class="muted">${helperText(h)}</div></div>
+      <div><button class="btn small light" onclick="editHelper('${h.id}')">✏️</button><button class="btn small red" onclick="delHelper('${h.id}')">🗑</button></div>
+    </div>`).join("") || '<div class="note">कुनै सहयोगकर्ता छैन</div>';
+}
+
+/* ================= खर्च ================= */
+function clearItemForm(){
+  editItemId = null;
+  ["iName","iQty","iUnit","iRate","iAmt","iNote"].forEach(x => $(x).value = "");
+  $("iFormTitle").textContent = "🛒 खर्चको विवरण";
+  $("iBtn").textContent = "💾 खर्च थप्नुहोस्";
+  $("iCancel").classList.add("hidden");
+}
+function cancelItemEdit(){ clearItemForm(); }
+function addItem(){
+  const name = $("iName").value.trim();
+  const qty = num($("iQty").value), rate = num($("iRate").value);
+  const amount = num($("iAmt").value) || qty * rate;
+  if (!name) return alert("खर्चको शीर्षक लेख्नुहोस्।");
+  if (amount <= 0) return alert("रकम लेख्नुहोस्।");
+  const data = { name, qty, unit: $("iUnit").value.trim(), rate, amount, note: $("iNote").value.trim(), ts: nowTs() };
+  if (editItemId) {
+    const it = db.items.find(x => x.id === editItemId);
+    if (it) Object.assign(it, data);
+  } else {
+    db.items.push(Object.assign({ id: "i" + Date.now() + Math.random().toString(36).slice(2, 6) }, data));
+  }
+  clearItemForm(); save(); renderAll();
+}
+function editItem(id){
+  const it = db.items.find(x => x.id === id); if (!it) return;
+  editItemId = id;
+  $("iName").value = it.name; $("iQty").value = it.qty || ""; $("iUnit").value = it.unit || "";
+  $("iRate").value = it.rate || ""; $("iAmt").value = it.amount; $("iNote").value = it.note || "";
+  $("iFormTitle").textContent = "✏️ खर्च सच्याउनुहोस्";
+  $("iBtn").textContent = "✅ परिवर्तन सेभ गर्नुहोस्";
+  $("iCancel").classList.remove("hidden");
+  $("iName").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function delItem(id){
+  if (!confirm("यो खर्च मेटाउने हो?")) return;
+  db.tomb["i:" + id] = nowTs();
+  db.items = db.items.filter(x => x.id !== id);
+  save(); renderAll();
+}
+function renderItems(){
+  const t = totals();
+  $("iSum").textContent = `कुल खर्च (रेकर्ड मात्र): ${fmt(t.spent)} · सहयोग रकम यथावत छ`;
+  $("iList").innerHTML = db.items.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).map(i => `<div class="row">
+      <div class="info"><div class="name">${esc(i.name)}</div>
+        <div class="muted">${i.qty ? esc(i.qty) + (i.unit ? " " + esc(i.unit) : "") + " × " + esc(i.rate) : ""}${i.note ? " · " + esc(i.note) : ""}</div></div>
+      <div class="amt">${fmt(i.amount)}</div>
+      <div><button class="btn small light" onclick="editItem('${i.id}')">✏️</button><button class="btn small red" onclick="delItem('${i.id}')">🗑</button></div>
+    </div>`).join("") || '<div class="note">कुनै खर्च छैन</div>';
+}
+
+/* ================= प्रिन्ट / प्रिभ्यू ================= */
+function printReport(){
+  if (!db.helpers.length && !db.items.length && !db.event.groom) return alert("छाप्न कुनै डेटा छैन।");
+  const t = totals(), e = db.event;
+  let h = `<h1>विवाह विवरण — ${esc(e.groom || "")}${e.groom && e.bride ? " ♥ " : ""}${esc(e.bride || "")}</h1>
+  <div>विवाह मिति: ${esc(e.date || "—")} · स्थान: ${esc(e.place || "—")} · छपाइ मिति: ${esc(new Date().toLocaleDateString("ne-NP"))}</div>`;
+  if (e.desc) h += `<h2>विवरण</h2><div style="white-space:pre-wrap">${esc(e.desc)}</div>`;
+  h += `<h2>सारांश</h2><table><tr><th>सहयोगकर्ता</th><th>नगद सहयोग</th><th>जिन्सी (मूल्य)</th><th>कुल खर्च (रेकर्ड)</th><th>कुल सहयोग</th></tr>
+    <tr><td>${db.helpers.length}</td><td>${fmt(t.cash)}</td><td>${fmt(t.kind)}</td><td>${fmt(t.spent)}</td><td><b>${fmt(t.bal)}</b></td></tr></table>`;
+  h += `<h2>सहयोगकर्ता विवरण</h2><table><tr><th>सि.नं.</th><th>नाम</th><th>ठेगाना</th><th>सम्पर्क</th><th>प्रकार</th><th>विवरण</th><th>रकम / मूल्य</th></tr>`;
+  db.helpers.forEach((x, i) => {
+    h += `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.address || "")}</td><td>${esc(x.phone || "")}</td><td>${x.type === "kind" ? "जिन्सी" : "नगद"}</td><td>${x.type === "kind" ? esc(x.goods) + (x.qty ? " · " + esc(x.qty) + (x.unit ? " " + esc(x.unit) : "") : "") : (x.rcpt ? "रसिद " + esc(x.rcpt) : "")}</td><td>${fmt(x.type === "kind" ? x.value : x.amount)}</td></tr>`;
+  });
+  h += `<tr><th colspan="6">जम्मा (नगद + जिन्सी मूल्य)</th><th>${fmt(t.cash + t.kind)}</th></tr></table>`;
+  h += `<h2>खर्च विवरण</h2><table><tr><th>सि.नं.</th><th>शीर्षक</th><th>परिमाण × दर</th><th>विवरण</th><th>रकम</th></tr>`;
+  db.items.forEach((i, n) => { h += `<tr><td>${n + 1}</td><td>${esc(i.name)}</td><td>${i.qty ? esc(i.qty) + (i.unit ? " " + esc(i.unit) : "") + " × " + esc(i.rate) : "—"}</td><td>${esc(i.note || "")}</td><td>${fmt(i.amount)}</td></tr>`; });
+  h += `<tr><th colspan="4">जम्मा खर्च</th><th>${fmt(t.spent)}</th></tr>
+    <tr><th colspan="4">कुल सहयोग (खर्च नघटाइएको)</th><th>${fmt(t.bal)}</th></tr></table>`;
+  openPrintWindow(h);
+}
+function openPrintWindow(body){
+  const w = window.open("", "_blank");
+  if (!w) { alert("प्रिन्ट विन्डो खुलेन। Pop-up अनुमति दिनुहोस्।"); return; }
+  w.document.write('<!DOCTYPE html><html lang="ne"><head><meta charset="utf-8"><title>छपाइ</title><style>' +
+    '@page{size:A4 portrait;margin:10mm}' +
+    'body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#000;font-size:11px;margin:0;background:#fff}' +
+    'table{width:100%;border-collapse:collapse;margin-bottom:8px}' +
+    'th,td{border:1px solid #777;padding:4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}' +
+    'th{background:#f3e6c8}h1{font-size:16px;margin:0 0 4px;color:#8b1e2d}h2{font-size:13px;margin:10px 0 4px;color:#8b1e2d}' +
+    '</style></head><body>' + body + '</body></html>');
+  w.document.close();
+  setTimeout(function(){ w.focus(); w.print(); }, 300);
+}
+
+/* ================= Cloud Sync (PIN सहित) ================= */
+const CFG_KEY = "BIBAHA_CLOUD_V1", PIN_KEY = "BIBAHA_PIN_V1";
+const getCfg = () => { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch(e) { return {}; } };
+function setStatus(t){ const el = $("syncStatus"); if (el) el.textContent = t; }
+async function hashPin(pin){
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bibaha:" + pin));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch(e) {
+    let h = 0; const t = "bibaha:" + pin;
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return "f" + (h >>> 0).toString(16);
+  }
+}
+async function openCloudEdit(){
+  const saved = localStorage.getItem(PIN_KEY);
+  if (!saved) {
+    const a = (prompt("नयाँ PIN बनाउनुहोस् (कम्तीमा ४ अंक):") || "").trim();
+    if (!a) return;
+    if (a.length < 4) return alert("PIN कम्तीमा ४ अंकको हुनुपर्छ।");
+    const b = (prompt("PIN फेरि लेख्नुहोस्:") || "").trim();
+    if (a !== b) return alert("दुई PIN मिलेनन्।");
+    localStorage.setItem(PIN_KEY, await hashPin(a));
+  } else {
+    const p = (prompt("PIN लेख्नुहोस्:") || "").trim();
+    if (!p) return;
+    if ((await hashPin(p)) !== saved) return alert("PIN मिलेन।");
+  }
+  const c = getCfg();
+  $("cUrl").value = c.url || ""; $("cKey").value = c.key || "";
+  $("cloudEdit").classList.remove("hidden"); $("cloudOpen").classList.add("hidden");
+}
+function closeCloudEdit(){ $("cloudEdit").classList.add("hidden"); $("cloudOpen").classList.remove("hidden"); renderCloudNow(); }
+function renderCloudNow(){
+  const c = getCfg();
+  $("cloudNow").textContent = c.url && c.key ? "☁️ Cloud जडान भएको छ (URL/Key लुकाइएको)" : "☁️ Cloud जडान छैन";
+}
+function saveCloud(){
+  const url = $("cUrl").value.trim(), key = $("cKey").value.trim();
+  if (!url || !key) return alert("URL र Sync Key दुवै लेख्नुहोस्।");
+  localStorage.setItem(CFG_KEY, JSON.stringify({ url, key }));
+  closeCloudEdit(); cloudSync(false);
+}
+async function cloudReq(action, payload){
+  const c = getCfg();
+  if (!c.url || !c.key) throw new Error("पहिले URL र Sync Key राख्नुहोस्।");
+  const res = await fetch(c.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, key: c.key, payload: payload || {} }) });
+  let d; try { d = JSON.parse(await res.text()); } catch(e) { throw new Error("Cloud जवाफ बुझिएन।"); }
+  if (!d.ok) throw new Error(d.error || "Cloud त्रुटि");
+  return d;
+}
+function mergeCloud(inc){
+  db.tomb = db.tomb || {};
+  Object.keys(inc.tomb || {}).forEach(k => { db.tomb[k] = Math.max(db.tomb[k] || 0, inc.tomb[k] || 0); });
+  if ((inc.event && inc.event.ts || 0) > (db.event.ts || 0)) db.event = JSON.parse(JSON.stringify(inc.event));
+  (inc.helpers || []).forEach(h => {
+    if (db.tomb["h:" + h.id]) return;
+    const old = db.helpers.find(x => x.id === h.id);
+    if (!old) db.helpers.push(JSON.parse(JSON.stringify(h)));
+    else if ((h.ts || 0) > (old.ts || 0)) Object.assign(old, JSON.parse(JSON.stringify(h)));
+  });
+  (inc.items || []).forEach(i => {
+    if (db.tomb["i:" + i.id]) return;
+    const old = db.items.find(x => x.id === i.id);
+    if (!old) db.items.push(JSON.parse(JSON.stringify(i)));
+    else if ((i.ts || 0) > (old.ts || 0)) Object.assign(old, JSON.parse(JSON.stringify(i)));
+  });
+  db.helpers = db.helpers.filter(h => !db.tomb["h:" + h.id]);
+  db.items = db.items.filter(i => !db.tomb["i:" + i.id]);
+}
+let syncTimer = null, syncing = false;
+function scheduleSync(){
+  const c = getCfg(); if (!c.url || !c.key) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(() => cloudSync(true), 2500);
+}
+async function cloudSync(auto){
+  const c = getCfg();
+  if (!c.url || !c.key) { if (!auto) alert("पहिले URL र Sync Key राख्नुहोस्।"); return; }
+  if (syncing) return;
+  if (!navigator.onLine) return setStatus("📴 Offline — इन्टरनेट आएपछि मिल्छ");
+  syncing = true; setStatus("🔄 Sync हुँदैछ...");
+  try {
+    const r = await cloudReq("sync", {});
+    if (r.db && Array.isArray(r.db.helpers)) {
+      const before = JSON.stringify(db);
+      mergeCloud(r.db);
+      localStorage.setItem(KEY, JSON.stringify(db));
+      if (JSON.stringify(db) !== before) renderAll();
+    }
+    await cloudReq("push", db);
+    setStatus("✅ Sync भयो: " + new Date().toLocaleTimeString("ne-NP"));
+  } catch(e) {
+    setStatus("⚠️ Sync भएन: " + e.message);
+    if (!auto) alert("Sync असफल: " + e.message);
+  } finally { syncing = false; }
+}
+async function forcePush(){
+  if (!confirm("Cloud को डेटा यो उपकरणको डेटाले पूरै बदलिनेछ। पक्का?")) return;
+  try { await cloudReq("push", db); setStatus("✅ Cloud मा सही डेटा राखियो: " + new Date().toLocaleTimeString("ne-NP")); }
+  catch(e) { setStatus("⚠️ पठाउन सकिएन: " + e.message); }
+}
+
+/* ================= Backup ================= */
+function backupJSON(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "बिवाह_backup_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
+function restoreJSON(input){
+  const file = input.files && input.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!Array.isArray(d.helpers) || !Array.isArray(d.items)) throw new Error("ढाँचा मिलेन");
+      if (!confirm("हालको डेटा बदलेर Backup लोड गर्ने हो?")) return;
+      db = d; load(); save(); renderAll(); alert("Restore भयो।");
+    } catch(e) { alert("Backup फाइल मिलेन: " + e.message); }
+  };
+  rd.readAsText(file);
+}
+
+/* ================= सुरु ================= */
+load();
+renderAll();
+toggleType();
+(function(){
+  const c = getCfg();
+  if (c.url) $("cUrl").value = c.url;
+  if (c.key) $("cKey").value = c.key;
+  if (c.url && c.key) {
+    if (navigator.onLine) cloudSync(true); else setStatus("📴 Offline — इन्टरनेट आएपछि मिल्छ");
+    setInterval(function(){ if (document.visibilityState === "visible") cloudSync(true); }, 60000);
+    document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") cloudSync(true); });
+    window.addEventListener("online", function(){ cloudSync(true); });
+  }
+})();
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
